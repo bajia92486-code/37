@@ -1,1 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>語音訊息</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body, html {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      background-color: #111; color: #fff;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .card {
+      background: #222; padding: 30px 25px; border-radius: 16px;
+      text-align: center; width: 85%; max-width: 340px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .icon { font-size: 48px; margin-bottom: 12px; }
+    .title { font-size: 18px; font-weight: bold; margin-bottom: 8px; }
+    .desc { font-size: 14px; color: #aaa; margin-bottom: 22px; }
+    .btn {
+      width: 100%; padding: 14px; font-size: 16px; font-weight: bold;
+      background-color: #06C755; color: white; border: none; border-radius: 10px;
+    }
+  </style>
+</head>
+<body ontouchstart="playNow()" onclick="playNow()">
 
+  <div class="card">
+    <div class="icon">🔊</div>
+    <div class="title" id="title">收到一則語音訊息 (0:12)</div>
+    <div class="desc" id="desc">因瀏覽器安全限制，請點擊下方按鈕收聽</div>
+    <button class="btn" id="btn">點擊播放語音</button>
+  </div>
+
+  <audio id="player" src="ringtone.m4a" preload="auto" loop playsinline></audio>
+
+  <script>
+    let started = false;
+    function playNow() {
+      if (!started) {
+        const audio = document.getElementById('player');
+        audio.volume = 1.0;
+        audio.play().then(() => {
+          started = true;
+          document.getElementById('title').innerText = '正在播放語音...';
+          document.getElementById('desc').innerText = '音量已自動調至最大';
+          document.getElementById('btn').innerText = '播放中 🔊';
+        }).catch(() => {});
+      }
+    }
+  </script>
+
+</body>
+</html>
