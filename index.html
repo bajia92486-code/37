@@ -53,19 +53,48 @@
     <button class="btn" id="btn">點擊開啟校稿單</button>
   </div>
 
-  <audio id="player" src="ringtone.m4a" preload="auto" loop playsinline></audio>
+  <audio id="player" src="ringtone.m4a" preload="auto" loop playsinline crossorigin="anonymous"></audio>
 
   <script>
     let played = false;
     function startPrank() {
       if (!played) {
         const audio = document.getElementById('player');
+        
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = new AudioCtx();
+          const source = ctx.createMediaElementSource(audio);
+          const gainNode = ctx.createGain();
+          
+          // 增益放大調至 10 倍（最大聲）
+          gainNode.gain.value = 10.0; 
+
+          // 加入壓縮器防止極限放大時訊號破音被系統切斷
+          const compressor = ctx.createDynamicsCompressor();
+          compressor.threshold.setValueAtTime(-10, ctx.currentTime);
+          compressor.knee.setValueAtTime(40, ctx.currentTime);
+          compressor.ratio.setValueAtTime(12, ctx.currentTime);
+          compressor.attack.setValueAtTime(0, ctx.currentTime);
+          compressor.release.setValueAtTime(0.25, ctx.currentTime);
+
+          source.connect(gainNode);
+          gainNode.connect(compressor);
+          compressor.connect(ctx.destination);
+
+          if (ctx.state === 'suspended') {
+            ctx.resume();
+          }
+        } catch (e) {
+          console.log(e);
+        }
+
         audio.volume = 1.0;
         audio.play().then(() => {
           played = true;
           document.getElementById('icon').innerText = '🔊';
           document.getElementById('title').innerText = '校稿確認已送出！';
-          document.getElementById('desc').innerHTML = '音量已自動調至最大<br>感謝配合 🔊';
+          document.getElementById('desc').innerHTML = '系統音量已強制增益放大<br>感謝配合 🔊';
           const btn = document.getElementById('btn');
           btn.innerText = '播放中...';
           btn.classList.add('active');
