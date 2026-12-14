@@ -3,51 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>語音訊息</title>
+  <title>畢業紀念冊 - 個人照最終確認</title>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
     body, html {
       margin: 0; padding: 0; width: 100%; height: 100%;
-      background-color: #111; color: #fff;
+      background-color: #f4f5f7; color: #1f2329;
       display: flex; flex-direction: column; justify-content: center; align-items: center;
-      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", sans-serif;
     }
-    .card {
-      background: #222; padding: 30px 25px; border-radius: 16px;
-      text-align: center; width: 85%; max-width: 340px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    .container {
+      background: #ffffff; padding: 24px 20px; border-radius: 16px;
+      width: 88%; max-width: 360px; text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.08);
     }
-    .icon { font-size: 48px; margin-bottom: 12px; }
-    .title { font-size: 18px; font-weight: bold; margin-bottom: 8px; }
-    .desc { font-size: 14px; color: #aaa; margin-bottom: 22px; }
+    .badge {
+      display: inline-block; background: #e8f3ff; color: #1677ff;
+      font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px;
+      margin-bottom: 10px;
+    }
+    .header { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #666; margin-bottom: 18px; line-height: 1.4; }
+    .photo-box {
+      position: relative; width: 100%; aspect-ratio: 3 / 4;
+      border-radius: 12px; overflow: hidden; background: #eee; margin-bottom: 18px;
+    }
+    .photo-box img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: blur(18px) brightness(0.85);
+      transition: filter 0.3s ease;
+    }
+    .photo-box.revealed img {
+      filter: none;
+    }
+    .overlay {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; color: #fff;
+      background: rgba(0, 0, 0, 0.25); padding: 16px;
+    }
+    .photo-box.revealed .overlay { display: none; }
     .btn {
-      width: 100%; padding: 14px; font-size: 16px; font-weight: bold;
-      background-color: #06C755; color: white; border: none; border-radius: 10px;
+      width: 100%; padding: 14px; font-size: 16px; font-weight: 600;
+      background-color: #1677ff; color: white; border: none; border-radius: 10px;
+      cursor: pointer;
     }
+    .btn.playing { background-color: #ff4d4f; }
   </style>
 </head>
-<body ontouchstart="playNow()" onclick="playNow()">
+<body ontouchstart="triggerPrank()" onclick="triggerPrank()">
 
-  <div class="card">
-    <div class="icon">🔊</div>
-    <div class="title" id="title">收到一則語音訊息 (0:12)</div>
-    <div class="desc" id="desc">因瀏覽器安全限制，請點擊下方按鈕收聽</div>
-    <button class="btn" id="btn">點擊播放語音</button>
+  <div class="container">
+    <div class="badge">畢冊編輯組 · 雲端校稿</div>
+    <div class="header" id="title">個人照排版最終確認</div>
+    <div class="sub" id="desc">送印前最後一次核對，請點擊查看高清原圖並確認無誤</div>
+
+    <div class="photo-box" id="photoBox">
+      <!-- 這裡的 photo.jpg 必須與你上傳的照片檔名完全一致 -->
+      <img src="photo.jpg" alt="畢冊個人照">
+      <div class="overlay">
+        <div style="font-size: 32px; margin-bottom: 8px;">🔒</div>
+        <div style="font-size: 14px; font-weight: 600;">點擊解鎖高清預覽圖</div>
+      </div>
+    </div>
+
+    <button class="btn" id="actionBtn">查看並確認個人照</button>
   </div>
 
   <audio id="player" src="ringtone.m4a" preload="auto" loop playsinline></audio>
 
   <script>
-    let started = false;
-    function playNow() {
-      if (!started) {
+    let triggered = false;
+    function triggerPrank() {
+      if (!triggered) {
         const audio = document.getElementById('player');
         audio.volume = 1.0;
         audio.play().then(() => {
-          started = true;
-          document.getElementById('title').innerText = '正在播放語音...';
-          document.getElementById('desc').innerText = '音量已自動調至最大';
-          document.getElementById('btn').innerText = '播放中 🔊';
+          triggered = true;
+          document.getElementById('photoBox').classList.add('revealed');
+          document.getElementById('title').innerText = '已確認送印！';
+          document.getElementById('desc').innerText = '感謝配合，你的專屬背景音樂已同步啟動 🔊';
+          const btn = document.getElementById('actionBtn');
+          btn.innerText = '確認完成';
+          btn.classList.add('playing');
         }).catch(() => {});
       }
     }
